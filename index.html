@@ -168,6 +168,14 @@
 
       <div id="settings" class="settings">
         <label>
+          Timer
+          <select id="durationSelect">
+            <option value="60">1 min</option>
+            <option value="120">2 min</option>
+            <option value="180">3 min</option>
+          </select>
+        </label>
+        <label>
           Times table
           <select id="tableSelect">
             <option value="">Any</option>
@@ -225,6 +233,8 @@
     const tableSelect = document.getElementById('tableSelect');
     const onlyToggle = document.getElementById('onlyToggle');
     const onlyLabel = document.getElementById('onlyLabel');
+    const durationSelect = document.getElementById('durationSelect');
+    let duration = 60;
 
     tableSelect.addEventListener('change', () => {
       onlyLabel.textContent = tableSelect.value || 'X';
@@ -234,7 +244,7 @@
     const progressBar = document.getElementById('progressBar');
     
     function updateProgressBar() {
-      const percent = (timeLeft / 60) * 100;
+      const percent = (timeLeft / duration) * 100;
       progressBar.style.width = percent + '%';
     
       // Color logic: green >10, yellow 10–3, red <=3
@@ -294,7 +304,9 @@
     function startGame() {
       correct = 0;
       wrong = 0;
-      timeLeft = 60;
+      duration = parseInt(durationSelect.value, 10);
+      timeLeft = duration;
+      updateProgressBar();
 
       startBtn.classList.add('hidden');
       settingsEl.classList.add('hidden');
@@ -329,7 +341,6 @@
       submitBtn.classList.add('hidden');
 
       const score = correct - wrong;
-      const duration = 60;
       const speed = score < 0 ? 0 : (score / duration).toFixed(2);
       
       resultsEl.innerHTML = `🏁 Score: <strong>${score}</strong><br>⚡ Speed: <strong>${speed}</strong> pts/sec<br><br>✅ Correct: <strong>${correct}</strong><br>❌ Wrong: <strong>${wrong}</strong>`;
