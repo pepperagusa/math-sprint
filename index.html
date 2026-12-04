@@ -111,6 +111,38 @@
       margin: 40px 0px;
     }
 
+    .settings {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
+    .settings.hidden {
+      display: none;
+    }
+
+    .settings label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings select {
+      font-size: 1.1rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      min-width: 90px;
+    }
+
+    .settings input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+    }
+
     .progress-container {
       width: 100%;
       height: 12px;
@@ -133,6 +165,31 @@
   <div class="app">
     <div>
       <h1>Math Sprint</h1>
+
+      <div id="settings" class="settings">
+        <label>
+          Times table
+          <select id="tableSelect">
+            <option value="">Any</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+          </select>
+        </label>
+        <label>
+          <span>Only <span id="onlyLabel">X</span> times</span>
+          <input id="onlyToggle" type="checkbox" />
+        </label>
+      </div>
 
       <button id="startBtn" class="cta-btn">Start</button>
 
@@ -164,6 +221,15 @@
     const resultsEl = document.getElementById('results');
     const submitBtn = document.getElementById('submitBtn');
 
+    const settingsEl = document.getElementById('settings');
+    const tableSelect = document.getElementById('tableSelect');
+    const onlyToggle = document.getElementById('onlyToggle');
+    const onlyLabel = document.getElementById('onlyLabel');
+
+    tableSelect.addEventListener('change', () => {
+      onlyLabel.textContent = tableSelect.value || 'X';
+    });
+
     const progressContainer = document.getElementById('progressContainer');
     const progressBar = document.getElementById('progressBar');
     
@@ -190,8 +256,19 @@
     let wrong = 0;
 
     function randomProblem() {
-      a = Math.floor(Math.random() * 13);
-      b = Math.floor(Math.random() * 13);
+      const table = tableSelect.value === '' ? null : parseInt(tableSelect.value, 10);
+
+      if (table === null) {
+        // No table selected: any multiplication from 0 to 12
+        a = Math.floor(Math.random() * 13);
+        b = Math.floor(Math.random() * 13);
+      } else {
+        // "Only X times": always the selected table; otherwise any table from 0 up to X
+        a = onlyToggle.checked ? table : Math.floor(Math.random() * (table + 1));
+        b = Math.floor(Math.random() * 13);
+        // Randomly put the table number on either side (e.g. 7 × 4 or 4 × 7)
+        if (Math.random() < 0.5) [a, b] = [b, a];
+      }
       problemEl.textContent = `${a} × ${b}`;
     }
 
@@ -220,6 +297,7 @@
       timeLeft = 60;
 
       startBtn.classList.add('hidden');
+      settingsEl.classList.add('hidden');
       resultsEl.classList.add('hidden');
       timerEl.classList.remove('hidden');
       problemEl.classList.remove('hidden');
@@ -259,6 +337,7 @@
 
       startBtn.textContent = 'Play Again';
       startBtn.classList.remove('hidden');
+      settingsEl.classList.remove('hidden');
       progressContainer.classList.add('hidden');
 
     }
